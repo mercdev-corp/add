@@ -344,9 +344,23 @@ class FrameworkIntegrityTests(unittest.TestCase):
             agents_text,
         )
         self.assertTrue(optional_headings, "Expected optional rule sections in template/AGENTS.md")
+        self.assertIn(
+            "Strip this note and all `<!-- optional-rule-section -->` markers when installing into a target project.",
+            agents_text,
+        )
         apply_text = (REPO_ROOT / "APPLY.md").read_text(encoding="utf-8")
         for heading in optional_headings:
             self.assertIn(heading.strip(), apply_text, f"Optional rule section '{heading}' missing from APPLY.md")
+
+        sec3_text = apply_text.split("## 3. Installation Steps", 1)[1].split("## 4. Update Existing ADD Setup", 1)[0]
+        sec4_text = apply_text.split("## 4. Update Existing ADD Setup", 1)[1].split(
+            "## 5. Onboard for Another Agent", 1
+        )[0]
+        self.assertIn("Remove all `<!-- optional-rule-section -->`", sec3_text)
+        self.assertIn("> During ADD initialization", sec3_text)
+        self.assertIn("strip `<!-- optional-rule-section -->`", sec4_text)
+        self.assertIn("leftover `<!-- optional-rule-section -->`", sec4_text)
+        self.assertIn("initialization blockquote", sec4_text)
 
     def test_audit_regressions(self) -> None:
         # 1.2: POSIX/BusyBox-safe calver date format across all CI presets

@@ -106,7 +106,7 @@ This guide explains how to extend and modify the **ADD (AI-Driven Development)**
 
 ### 6. Updating Default Agent Rules (`template/AGENTS.md`)
 
-1. Mark any optional rule section with `<!-- optional-rule-section -->` directly beneath its `##` heading.
+1. Mark any optional rule section with `<!-- optional-rule-section -->` directly beneath its `##` heading (this template-only marker is stripped by [APPLY.md](./APPLY.md) when installing or updating a target project's `AGENTS.md`).
 2. Keep the list of selectable rule sections in [APPLY.md](./APPLY.md) (Section 2, item 9) and [docs/architecture.md](./docs/architecture.md) synchronized with [template/AGENTS.md](./template/AGENTS.md).
 
 ## Verification & Release Checklist

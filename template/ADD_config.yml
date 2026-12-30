@@ -1,7 +1,7 @@
 # ADD (AI-Driven Development) framework configuration
 # https://github.com/mercdev-corp/add
 
-add_version: v0.8
+add_version: v0.9
 structure: single-repo # single-repo | multi-repo
 sdd_framework: openspec # openspec | spec-kit | kiro | tessl | custom
 sdd_language: english # Language for SDD artifacts, IDEA.md, DATA.md, and PLAN.md prose

@@ -77,6 +77,7 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
    - In **both** cases (symlinked and copied), record each extra destination root in `agent_skill_links` inside `ADD_config.yml` so future updates can add newly introduced skills and remove obsolete symlinks or copies.
 7. **Install or merge `AGENTS.md`**:
    - Include only the rule sections accepted by the user, plus `## SDD` and `## ADD Workflow`.
+   - Remove all `<!-- optional-rule-section -->` HTML comments and the template initialization blockquote (`> During ADD initialization...`) from the target project's `AGENTS.md` so accepted sections are treated as mandatory rules, not optional guidance.
    - For `multi-repo`:
      - Add a `## Repositories` table listing the root and child repositories, roles, and aliases.
      - Create or update root `manifest.yml` by default when child repositories are provided (with `service: root`, `versioning: none`, and child `reqs`).
@@ -122,7 +123,7 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
    - Update `ideas/HOW_TO_USE_IDEAS.md` from `./template/workflows/<structure>/ideas/HOW_TO_USE_IDEAS.md`. **NEVER** overwrite `ideas/INDEX.md` or any idea folder.
    - Update `.agents/add/sdd.md` from `./template/sdd/<sdd_framework>.md` (if `sdd_framework: custom`, preserve local edits and show a diff summary if section headings changed).
    - If `ci_preset` is one of the built-in presets, compare installed CI preset workflows against `./template/ci/<platform>/` and offer a guided update/diff (preserving project-specific test/lint commands, `base_branch`, and `versioning`).
-   - Compare optional rule section headings (`<!-- optional-rule-section -->`) in `./template/AGENTS.md` against local `AGENTS.md` and notify the user if new rule sections were introduced.
+   - Compare optional rule section headings (`<!-- optional-rule-section -->`) in `./template/AGENTS.md` against local `AGENTS.md` and notify the user if new rule sections were introduced. When adding accepted sections, strip `<!-- optional-rule-section -->` comments and the template initialization blockquote; also remove any leftover `<!-- optional-rule-section -->` markers or initialization blockquote already present in local `AGENTS.md`.
    - Update `add_version` and `managed_skills` in `ADD_config.yml`.
    - Summarize everything updated, added, or removed.
 5. **Finalize working branch** *(if changes were made on `add_apply_<version>`)*:

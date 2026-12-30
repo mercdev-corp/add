@@ -243,14 +243,14 @@ Whenever the target git repository is already initialized and non-empty (has exi
 7. Overwrite `ideas/HOW_TO_USE_IDEAS.md`; **never** overwrite `ideas/INDEX.md` or any idea folder.
 8. Update `.agents/add/sdd.md` from `template/sdd/<sdd_framework>.md` (for `custom`, preserve local edits and show a diff summary if headings changed).
 9. If `ci_preset` is a built-in preset, compare installed workflows against `template/ci/<platform>/` and offer a guided update/diff (preserving project test/lint commands, `base_branch`, and `versioning`).
-10. Notify the user if `template/AGENTS.md` introduced new optional rule sections.
+10. Notify the user if `template/AGENTS.md` introduced new optional rule sections; when adding accepted sections, strip template-only `<!-- optional-rule-section -->` markers and the initialization blockquote, and clean any leftover markers in local `AGENTS.md`.
 11. Update `add_version` and `managed_skills` in `ADD_config.yml`.
 
 > **Multi-repo install notes (`APPLY.md` Section 3)**: SDD initialization (Step 8) is **skipped** in `multi-repo` mode because SDD lives inside each `<target-repo>` (initialized on first `spec-start`), never in the root planning repository. Root `manifest.yml` (`versioning: none`) and root `.gitignore` entries for cloned child repos are configured by default during setup. For empty repositories (State 1), Step 10 offers an initial commit on `<release_branch>` after `git init`.
 
 ### 4.4 Default Agent Rules (`template/AGENTS.md`)
 
-[template/AGENTS.md](../template/AGENTS.md) separates selectable rule sections (marked with `<!-- optional-rule-section -->` directly beneath the `##` heading) from mandatory workflow sections:
+[template/AGENTS.md](../template/AGENTS.md) separates selectable rule sections (marked with `<!-- optional-rule-section -->` directly beneath the `##` heading) from mandatory workflow sections. Both the `<!-- optional-rule-section -->` markers and the initialization blockquote are template-only metadata and are stripped by [APPLY.md](../APPLY.md) when installing or updating a target project's `AGENTS.md`.
 
 | Section | Type | Purpose |
 | :--- | :--- | :--- |
