@@ -2,7 +2,7 @@
 
 This file provides core guidelines for AI agents working with code in this repository.
 
-> During ADD initialization, the developer may keep all applicable default rule sections below or remove any section marked optional.
+> During ADD initialization, the developer may keep all applicable default rule sections below or remove any section marked optional. Strip this note and all `<!-- optional-rule-section -->` markers when installing into a target project.
 
 ## Code Naming Conventions
 <!-- optional-rule-section -->
