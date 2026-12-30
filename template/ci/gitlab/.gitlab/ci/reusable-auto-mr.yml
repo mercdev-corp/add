@@ -1,0 +1,76 @@
+spec:
+  inputs:
+    base_branch:
+      description: Target base branch for created merge request
+      type: string
+      default: main
+    stage:
+      description: Pipeline stage for this job
+      type: string
+      default: automation
+---
+auto_create_mr:
+  stage: $[[ inputs.stage ]]
+  image: alpine:3.20
+  variables:
+    BASE_BRANCH: $[[ inputs.base_branch ]]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "$[[ inputs.base_branch ]]"'
+  before_script:
+    - apk add --no-cache curl jq git
+  script:
+    - |
+      set -eu
+      if [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo "Error: GITLAB_TOKEN CI/CD variable (scope: api) is required to auto-create merge requests." >&2
+        exit 1
+      fi
+
+      SRC_ENCODED=$(jq -rn --arg v "$CI_COMMIT_BRANCH" '$v|@uri')
+      TGT_ENCODED=$(jq -rn --arg v "$BASE_BRANCH" '$v|@uri')
+
+      EXISTING_IID=$(curl --silent --show-error --fail \
+        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests?source_branch=$SRC_ENCODED&target_branch=$TGT_ENCODED&state=opened" \
+        | jq -r '.[0].iid // empty')
+
+      if [ -n "$EXISTING_IID" ]; then
+        echo "Merge request !$EXISTING_IID already exists for '$CI_COMMIT_BRANCH' -> '$BASE_BRANCH'."
+        exit 0
+      fi
+
+      COMMIT_TITLE=$(git log -1 --pretty=%s)
+      COMMIT_BODY=$(git log -1 --pretty=%b)
+      MR_TITLE="${COMMIT_TITLE:-Merge ${CI_COMMIT_BRANCH} into ${BASE_BRANCH}}"
+      case "$CI_COMMIT_BRANCH" in
+        plan/*)
+          case "$MR_TITLE" in
+            Draft:*|draft:*) ;;
+            *) MR_TITLE="Draft: ${MR_TITLE}" ;;
+          esac
+          ;;
+      esac
+
+      PAYLOAD=$(jq -n \
+        --arg src "$CI_COMMIT_BRANCH" \
+        --arg tgt "$BASE_BRANCH" \
+        --arg title "$MR_TITLE" \
+        --arg desc "$COMMIT_BODY" \
+        --arg uid "${GITLAB_USER_ID:-}" \
+        '{
+          source_branch: $src,
+          target_branch: $tgt,
+          title: $title,
+          description: $desc,
+          remove_source_branch: true
+        }
+        + (if ($uid | test("^[0-9]+$")) then {assignee_id: ($uid | tonumber), reviewer_ids: [($uid | tonumber)]} else {} end)')
+
+      RESPONSE=$(curl --silent --show-error --fail \
+        --request POST \
+        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "$PAYLOAD" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests")
+
+      echo "Created merge request: $(printf '%s' "$RESPONSE" | jq -r '.web_url')"

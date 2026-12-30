@@ -1,0 +1,66 @@
+name: CI & Auto-Merge
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    # Replace 'main' with your release_branch if different
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: read
+  checks: read
+  contents: write
+  pull-requests: write
+  statuses: read
+
+jobs:
+  auto-pr:
+    # Replace 'main' with your release_branch if different
+    if: github.event_name == 'push' && github.ref_name != 'main'
+    # Single-repo / host repo: ./.github/workflows/reusable-auto-pr.yml
+    # Multi-repo caller: <ci_reusable_repo>/.github/workflows/reusable-auto-pr.yml@main
+    uses: ./.github/workflows/reusable-auto-pr.yml
+    with:
+      base_branch: main
+
+  ci:
+    name: Test & Validate
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'main') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && startsWith(github.event.comment.body, '/approve'))
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || (github.event.issue.number && format('refs/pull/{0}/head', github.event.issue.number)) || github.sha }}
+          fetch-depth: 0
+
+      # TODO: Replace with your project's runtime setup, lint, test, and build steps
+      - name: Run checks
+        run: echo "Configure project test and lint commands here"
+
+  auto-merge:
+    needs: [ci]
+    if: github.event_name != 'push' || github.ref_name != 'main'
+    # Multi-repo caller: <ci_reusable_repo>/.github/workflows/reusable-auto-merge.yml@main
+    uses: ./.github/workflows/reusable-auto-merge.yml
+    with:
+      base_branch: main
+      versioning: semver # semver | calver | branch | none
+
+  auto-tag:
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    # Multi-repo caller: <ci_reusable_repo>/.github/workflows/reusable-auto-tag.yml@main
+    uses: ./.github/workflows/reusable-auto-tag.yml
+    with:
+      base_branch: main
+      versioning: semver # semver | calver | branch | none

@@ -1,0 +1,15 @@
+# ADD (AI-Driven Development) framework configuration
+# https://github.com/mercdev-corp/add
+
+add_version: v0.8
+structure: single-repo # single-repo | multi-repo
+sdd_framework: openspec # openspec | spec-kit | kiro | tessl | custom
+sdd_language: english # Language for SDD artifacts, IDEA.md, DATA.md, and PLAN.md prose
+release_branch: main # Default / release branch name (e.g., main, master)
+git_platform: github # github | gitlab | bitbucket | local | other
+versioning: semver # Default strategy: semver | calver | branch | manual | none (multi-repo child repos may override in manifest.yml; root defaults to none)
+ci_preset: none # none | github-auto-pr-merge-tag | gitlab-auto-mr-merge-tag | bitbucket-auto-pr-merge-tag | custom
+ci_reusable_repo: "" # Multi-repo only: repo path hosting reusable CI workflows (GitHub owner/repo or GitLab group/project)
+skills_root: .agents/skills # Canonical directory where ADD skills are installed
+agent_skill_links: [] # Extra agent skill paths (symlinks or Windows copies)
+managed_skills: [] # Skill names managed by ADD (populated during installation)

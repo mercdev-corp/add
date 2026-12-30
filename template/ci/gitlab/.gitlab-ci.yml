@@ -1,0 +1,46 @@
+stages:
+  - test
+  - automation
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Replace 'main' with your release_branch if different
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+
+# Single-repo / host repo uses `local:`.
+# Multi-repo caller repos can switch to `project:` + `ref:`:
+#   - project: '<ci_reusable_repo>'
+#     ref: 'main'
+#     file: '/.gitlab/ci/reusable-auto-mr.yml'
+#     inputs:
+#       base_branch: main
+include:
+  - local: '/.gitlab/ci/reusable-auto-mr.yml'
+    inputs:
+      base_branch: main
+  - local: '/.gitlab/ci/reusable-auto-merge.yml'
+    inputs:
+      base_branch: main
+      squash: true
+  - local: '/.gitlab/ci/reusable-auto-tag.yml'
+    inputs:
+      base_branch: main
+      versioning: semver # semver | calver | branch | none
+
+ci:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Replace 'main' with your release_branch if different
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    # TODO: Replace with your project's runtime setup, lint, test, and build steps
+    - echo "Configure project test and lint commands here"
+
+approve_and_merge:
+  needs:
+    - ci

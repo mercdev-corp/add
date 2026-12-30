@@ -1,0 +1,265 @@
+image: alpine:3.20
+
+# Native Bitbucket Pipelines preset: auto-create PR, manual merge step, and auto-tag on merge.
+# Required secured repository/workspace variable: BITBUCKET_TOKEN (pullrequest:write + repository:write).
+# Optional repository variables: BASE_BRANCH (default: main), VERSIONING (semver|calver|branch|none), MERGE_STRATEGY (squash|merge_commit|fast_forward).
+
+pipelines:
+  branches:
+    # Replace 'main' with your release_branch if different
+    main:
+      - step:
+          name: Test & Validate
+          script:
+            # TODO: Replace with your project's runtime setup, lint, test, and build steps
+            - echo "Configure project test and lint commands here"
+      - step:
+          name: Auto-Tag on Merge
+          clone:
+            depth: full
+          script:
+            - apk add --no-cache curl jq git
+            - |
+              set -eu
+              VERSIONING="${VERSIONING:-semver}"
+              if [ "$VERSIONING" = "none" ]; then
+                echo "Versioning mode is 'none'. Skipping tag creation."
+                exit 0
+              fi
+
+              if [ -z "${BITBUCKET_TOKEN:-}" ]; then
+                echo "Error: BITBUCKET_TOKEN secured variable (pullrequest:write + repository:write) is required." >&2
+                exit 1
+              fi
+
+              git fetch origin --tags
+              if git tag --points-at HEAD | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+'; then
+                echo "HEAD already has a version tag. Skipping."
+                exit 0
+              fi
+
+              HEAD_BRANCH="${HEAD_BRANCH_OVERRIDE:-}"
+              if [ -z "$HEAD_BRANCH" ]; then
+                HEAD_BRANCH=$(curl --silent --show-error --fail \
+                  -H "Authorization: Bearer ${BITBUCKET_TOKEN}" \
+                  "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/commit/${BITBUCKET_COMMIT}/pullrequests" \
+                  | jq -r '.values[0].source.branch.name // empty')
+              fi
+
+              if [ -z "$HEAD_BRANCH" ]; then
+                echo "No associated PR branch found for ${BITBUCKET_COMMIT}. Skipping tag."
+                exit 0
+              fi
+
+              NEW_TAG=""
+              case "$VERSIONING" in
+                semver)
+                  LATEST_TAG=$(git tag -l 'v*.*.*' \
+                    | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+                    | sed 's/^v//' \
+                    | sort -t. -k1,1nr -k2,2nr -k3,3nr \
+                    | head -n 1 || true)
+
+                  BUMP="patch"
+                  case "$HEAD_BRANCH" in
+                    breaking|breaking/*|major|major/*) BUMP="major" ;;
+                    feat*) BUMP="minor" ;;
+                  esac
+
+                  if [ -z "$LATEST_TAG" ]; then
+                    case "$BUMP" in
+                      major) NEW_TAG="v1.0.0" ;;
+                      minor) NEW_TAG="v0.1.0" ;;
+                      patch) NEW_TAG="v0.0.1" ;;
+                    esac
+                  else
+                    OLD_IFS="$IFS"
+                    IFS='.'
+                    set -- $LATEST_TAG
+                    IFS="$OLD_IFS"
+                    MAJOR="$1"
+                    MINOR="$2"
+                    PATCH="$3"
+                    case "$BUMP" in
+                      major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+                      minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+                      patch) PATCH=$((PATCH + 1)) ;;
+                    esac
+                    NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+                  fi
+                  ;;
+                calver)
+                  TAG_DATE="${TAG_DATE_OVERRIDE:-$(date -u +%y.%m | sed 's/\.0/./')}"
+                  ESCAPED_DATE=$(printf '%s' "$TAG_DATE" | sed 's/\./\\./g')
+                  LAST_N=$(git tag -l "v${TAG_DATE}.*" \
+                    | grep -E "^v${ESCAPED_DATE}\.[0-9]+$" \
+                    | awk -F. '{print $3}' \
+                    | sort -nr \
+                    | head -n 1 || true)
+                  if [ -z "$LAST_N" ]; then
+                    NEXT_N=1
+                  else
+                    NEXT_N=$((LAST_N + 1))
+                  fi
+                  NEW_TAG="v${TAG_DATE}.${NEXT_N}"
+                  ;;
+                branch)
+                  case "$HEAD_BRANCH" in
+                    release/v*|test/v*)
+                      CANDIDATE="${HEAD_BRANCH#*/}"
+                      if printf '%s' "$CANDIDATE" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+'; then
+                        NEW_TAG="$CANDIDATE"
+                      else
+                        echo "Branch '$HEAD_BRANCH' does not contain a valid tag. Skipping tag."
+                        exit 0
+                      fi
+                      ;;
+                    *)
+                      echo "Branch '$HEAD_BRANCH' does not match release/<tag> or test/<tag>. Skipping tag."
+                      exit 0
+                      ;;
+                  esac
+                  ;;
+                none)
+                  exit 0
+                  ;;
+                *)
+                  echo "Unknown versioning mode: $VERSIONING" >&2
+                  exit 2
+                  ;;
+              esac
+
+              echo "Creating version tag '$NEW_TAG' on HEAD (branch: $HEAD_BRANCH)..."
+              git config user.name "Bitbucket Pipelines"
+              git config user.email "ci@bitbucket.local"
+              git remote set-url origin "https://x-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}.git"
+              git tag "$NEW_TAG" HEAD
+              git push origin "refs/tags/$NEW_TAG"
+
+    '**':
+      - step:
+          name: Auto-Create PR
+          script:
+            - apk add --no-cache curl jq git
+            - |
+              set -eu
+              BASE_BRANCH="${BASE_BRANCH:-main}"
+              if [ "$BITBUCKET_BRANCH" = "$BASE_BRANCH" ]; then
+                echo "Skipping auto-PR on base branch '$BASE_BRANCH'."
+                exit 0
+              fi
+
+              if [ -z "${BITBUCKET_TOKEN:-}" ]; then
+                echo "Error: BITBUCKET_TOKEN secured variable (pullrequest:write) is required." >&2
+                exit 1
+              fi
+
+              QUERY=$(jq -rn \
+                --arg src "$BITBUCKET_BRANCH" \
+                --arg dst "$BASE_BRANCH" \
+                '"state=\"OPEN\" AND source.branch.name=\"" + $src + "\" AND destination.branch.name=\"" + $dst + "\"" | @uri')
+
+              EXISTING_ID=$(curl --silent --show-error --fail \
+                -H "Authorization: Bearer ${BITBUCKET_TOKEN}" \
+                "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/pullrequests?q=${QUERY}" \
+                | jq -r '.values[0].id // empty')
+
+              if [ -n "$EXISTING_ID" ]; then
+                echo "Pull request #$EXISTING_ID already exists for '$BITBUCKET_BRANCH' -> '$BASE_BRANCH'."
+                exit 0
+              fi
+
+              COMMIT_TITLE=$(git log -1 --pretty=%s)
+              COMMIT_BODY=$(git log -1 --pretty=%b)
+              PR_TITLE="${COMMIT_TITLE:-Merge ${BITBUCKET_BRANCH} into ${BASE_BRANCH}}"
+              case "$BITBUCKET_BRANCH" in
+                plan/*)
+                  case "$PR_TITLE" in
+                    \[DRAFT\]*) ;;
+                    *) PR_TITLE="[DRAFT] ${PR_TITLE}" ;;
+                  esac
+                  ;;
+              esac
+
+              PAYLOAD=$(jq -n \
+                --arg title "$PR_TITLE" \
+                --arg desc "$COMMIT_BODY" \
+                --arg src "$BITBUCKET_BRANCH" \
+                --arg dst "$BASE_BRANCH" \
+                '{
+                  title: $title,
+                  description: $desc,
+                  close_source_branch: true,
+                  source: { branch: { name: $src } },
+                  destination: { branch: { name: $dst } }
+                }')
+
+              RESPONSE=$(curl --silent --show-error --fail \
+                -X POST \
+                -H "Authorization: Bearer ${BITBUCKET_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d "$PAYLOAD" \
+                "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/pullrequests")
+
+              echo "Created pull request: $(printf '%s' "$RESPONSE" | jq -r '.links.html.href')"
+
+  pull-requests:
+    '**':
+      - step:
+          name: Test & Validate
+          script:
+            # TODO: Replace with your project's runtime setup, lint, test, and build steps
+            - echo "Configure project test and lint commands here"
+      - step:
+          name: Approve & Merge PR
+          trigger: manual
+          script:
+            - apk add --no-cache curl jq
+            - |
+              set -eu
+              if [ -z "${BITBUCKET_TOKEN:-}" ]; then
+                echo "Error: BITBUCKET_TOKEN secured variable (pullrequest:write) is required." >&2
+                exit 1
+              fi
+
+              BASE_BRANCH="${BASE_BRANCH:-main}"
+              MERGE_STRATEGY="${MERGE_STRATEGY:-squash}"
+              PR_DATA=$(curl --silent --show-error --fail \
+                -H "Authorization: Bearer ${BITBUCKET_TOKEN}" \
+                "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/pullrequests/${BITBUCKET_PR_ID}")
+
+              PR_STATE=$(printf '%s' "$PR_DATA" | jq -r '.state // empty')
+              if [ "$PR_STATE" != "OPEN" ]; then
+                echo "Pull request #${BITBUCKET_PR_ID} is not OPEN (state: $PR_STATE). Skipping."
+                exit 0
+              fi
+
+              PR_DEST=$(printf '%s' "$PR_DATA" | jq -r '.destination.branch.name // empty')
+              if [ "$PR_DEST" != "$BASE_BRANCH" ]; then
+                echo "Pull request #${BITBUCKET_PR_ID} targets '$PR_DEST' (expected '$BASE_BRANCH'). Skipping."
+                exit 0
+              fi
+
+              PR_DRAFT=$(printf '%s' "$PR_DATA" | jq -r '.draft // false')
+              PR_TITLE=$(printf '%s' "$PR_DATA" | jq -r '.title // empty')
+              if [ "$PR_DRAFT" = "true" ] || printf '%s' "$PR_TITLE" | grep -Eq '^\[DRAFT\]'; then
+                echo "Pull request #${BITBUCKET_PR_ID} is marked as Draft. Remove draft status before merging." >&2
+                exit 1
+              fi
+
+              PAYLOAD=$(jq -n \
+                --arg strategy "$MERGE_STRATEGY" \
+                '{
+                  close_source_branch: true,
+                  merge_strategy: $strategy
+                }')
+
+              echo "Merging PR #${BITBUCKET_PR_ID} (strategy: ${MERGE_STRATEGY})..."
+              RESPONSE=$(curl --silent --show-error --fail \
+                -X POST \
+                -H "Authorization: Bearer ${BITBUCKET_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d "$PAYLOAD" \
+                "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/pullrequests/${BITBUCKET_PR_ID}/merge")
+
+              echo "Merged: $(printf '%s' "$RESPONSE" | jq -r '.links.html.href // .state')"

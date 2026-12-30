@@ -1,0 +1,73 @@
+spec:
+  inputs:
+    base_branch:
+      description: Target base branch to merge into
+      type: string
+      default: main
+    stage:
+      description: Pipeline stage for this job
+      type: string
+      default: automation
+    squash:
+      description: Squash commits when merging
+      type: boolean
+      default: true
+---
+approve_and_merge:
+  stage: $[[ inputs.stage ]]
+  image: alpine:3.20
+  variables:
+    BASE_BRANCH: $[[ inputs.base_branch ]]
+    SQUASH: "$[[ inputs.squash ]]"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "$[[ inputs.base_branch ]]"'
+      when: manual
+      allow_failure: true
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - |
+      set -eu
+      if [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo "Error: GITLAB_TOKEN CI/CD variable (scope: api) is required to merge requests." >&2
+        exit 1
+      fi
+
+      MR_DATA=$(curl --silent --show-error --fail \
+        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID")
+
+      MR_STATE=$(printf '%s' "$MR_DATA" | jq -r '.state // empty')
+      MR_DRAFT=$(printf '%s' "$MR_DATA" | jq -r '.draft // false')
+
+      if [ "$MR_STATE" != "opened" ]; then
+        echo "Merge request !$CI_MERGE_REQUEST_IID is not opened (state: $MR_STATE). Skipping."
+        exit 0
+      fi
+
+      if [ "$MR_DRAFT" = "true" ]; then
+        echo "Merge request !$CI_MERGE_REQUEST_IID is marked as Draft. Mark it ready before merging." >&2
+        exit 1
+      fi
+
+      SQUASH_BOOL="false"
+      if [ "$SQUASH" = "true" ]; then
+        SQUASH_BOOL="true"
+      fi
+
+      PAYLOAD=$(jq -n \
+        --argjson squash "$SQUASH_BOOL" \
+        '{
+          should_remove_source_branch: true,
+          squash: $squash
+        }')
+
+      echo "Merging !$CI_MERGE_REQUEST_IID into '$BASE_BRANCH'..."
+      RESPONSE=$(curl --silent --show-error --fail \
+        --request PUT \
+        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "$PAYLOAD" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge")
+
+      echo "Merged: $(printf '%s' "$RESPONSE" | jq -r '.web_url // .state')"

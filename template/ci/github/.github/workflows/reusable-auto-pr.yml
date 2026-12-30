@@ -1,0 +1,61 @@
+name: Reusable Auto-PR
+
+on:
+  workflow_call:
+    inputs:
+      base_branch:
+        description: Target base branch for created PR
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-pr:
+    name: Auto-Create PR
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref_name != inputs.base_branch
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check existing or create PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          BASE_BRANCH: ${{ inputs.base_branch }}
+          PR_AUTHOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          echo "Checking open PR for '$BRANCH_NAME' -> '$BASE_BRANCH'..."
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH_NAME" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "PR #$EXISTING_PR already exists."
+            if [ -n "${PR_AUTHOR:-}" ] && [ "$PR_AUTHOR" != "github-actions[bot]" ]; then
+              gh pr edit "$EXISTING_PR" --add-reviewer "$PR_AUTHOR" --add-assignee "$PR_AUTHOR" || true
+            fi
+            exit 0
+          fi
+
+          COMMIT_TITLE=$(git log -1 --pretty=%s)
+          COMMIT_BODY=$(git log -1 --pretty=%b)
+          PR_TITLE="${COMMIT_TITLE:-Merge ${BRANCH_NAME} into ${BASE_BRANCH}}"
+
+          EXTRA_ARGS=()
+          if [[ "$BRANCH_NAME" == plan/* ]]; then
+            EXTRA_ARGS+=(--draft)
+          fi
+
+          echo "Creating PR with title: '$PR_TITLE'"
+          PR_URL=$(gh pr create --head "$BRANCH_NAME" --base "$BASE_BRANCH" --title "$PR_TITLE" --body "$COMMIT_BODY" "${EXTRA_ARGS[@]}")
+          echo "Created PR: $PR_URL"
+
+          if [ -n "${PR_AUTHOR:-}" ] && [ "$PR_AUTHOR" != "github-actions[bot]" ]; then
+            gh pr edit "$PR_URL" --add-reviewer "$PR_AUTHOR" --add-assignee "$PR_AUTHOR" || true
+          fi
