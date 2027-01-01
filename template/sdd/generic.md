@@ -30,7 +30,7 @@ Installed to `.agents/add/sdd.md` in the target project root.
 ## 5. Apply Tasks
 
 - How to load context files for the active change and handle blocked/incomplete artifact states.
-- How to handle `all_done` state (hand off to `spec-finish`).
+- How to handle `all_done` state (hand off to `/spec-finish`).
 - How to mark each completed task (`- [ ]` -> `- [x]` or tool-equivalent).
 
 ## 6. Finalize / Archive Change

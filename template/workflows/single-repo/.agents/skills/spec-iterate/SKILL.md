@@ -31,7 +31,7 @@ If the feedback or desired behavior is ambiguous, ask clarifying questions befor
    - If `<change-name>` was provided, verify it exists.
    - If omitted and `1` active change exists, auto-select it and announce the selection.
    - If multiple active changes exist, ask the user which one to iterate on.
-   - If `0` active changes exist, inform the user and ask whether to start a new iteration with `spec-start`.
+   - If `0` active changes exist, inform the user and ask whether to start a new iteration with `/spec-start`.
 4. Read `AGENTS.md`, `README.md`, the active change's context files, and the linked `PLAN.md` / `IDEA.md` (if `Plan` / `Plan-ID` metadata is present).
 
 ### 2. Triage Feedback (Prevent Spec Drift)
@@ -71,7 +71,7 @@ If classification is ambiguous, ask the user before proceeding. Briefly announce
   4. If pushing with an auto-PR `ci_preset`, remind the user **not** to approve or merge the PR until `spec-finish` archives the SDD change and marks `PLAN.md` as `done`.
 - **If the user did NOT explicitly request commit/push**:
   - Leave all changes uncommitted in the working tree.
-  - Explicitly ask in the summary whether they want you to commit/push now or keep working locally before `spec-finish`.
+  - Explicitly ask in the summary whether they want you to commit/push now or keep working locally before `/spec-finish`.
 
 ## Guardrails
 
@@ -88,4 +88,4 @@ Report:
 - Summary of updated files, spec artifacts, and plan/idea docs
 - Verification check results and `README.md` status
 - Git status: commit hash & push result (if requested), OR explicit question asking whether to commit/push now or keep changes local
-- Next step: run `spec-iterate` again for more feedback, or `spec-finish <change-name>` when ready to finalize
+- Next step: run `/spec-iterate` again for more feedback, or `/spec-finish <change-name>` when ready to finalize

@@ -26,8 +26,8 @@ Optional `<target-repo>` (including aliases from root `AGENTS.md`) and `<change-
 3. Scan active SDD changes inside each locally cloned child repository following section 4 of `.agents/add/sdd.md`:
    - Both `<target-repo>` and `<change-name>` given: verify both exist; otherwise list active changes and offer a choice.
    - Only `<change-name>` given: search all cloned child repos; auto-select if found in exactly one, prompt if found in multiple.
-   - Neither given: list cloned child repos that have active changes along with progress (`<completed>/<total>`). If none exist, suggest `spec-start` and stop; otherwise ask the user to choose a repo.
-   - After `<target-repo>` is chosen (without `<change-name>`): auto-select if `1` active change exists (announcing progress), prompt if multiple, suggest `spec-start` if `0`.
+   - Neither given: list cloned child repos that have active changes along with progress (`<completed>/<total>`). If none exist, suggest `/spec-start` and stop; otherwise ask the user to choose a repo.
+   - After `<target-repo>` is chosen (without `<change-name>`): auto-select if `1` active change exists (announcing progress), prompt if multiple, suggest `/spec-start` if `0`.
 
 ### 2. Verify Branch and Read Repository Context
 
@@ -43,7 +43,7 @@ Optional `<target-repo>` (including aliases from root `AGENTS.md`) and `<change-
 
 Follow section 5 ("Apply Tasks") of `.agents/add/sdd.md` scoped to `<target-repo>`:
 - If required artifacts are missing (`blocked`), stop, list missing items, and offer to complete them (in `sdd_language`).
-- If all tasks are already complete (`all_done`), hand off to `spec-finish <target-repo> <change-name>`.
+- If all tasks are already complete (`all_done`), hand off to `/spec-finish <target-repo> <change-name>`.
 - Read all context files referenced by the active change.
 - Print a brief summary: `<target-repo>`, branch, `<change-name>`, progress `<completed>/<total>`, and remaining tasks.
 
@@ -68,5 +68,5 @@ For each unchecked task in order:
 
 ## 5. Summary
 
-- When all tasks are done: report `<target-repo>`, branch, `<change-name>`, `<M>/<M>` completed tasks, check results, and recommend running `spec-iterate` if manual testing reveals needed adjustments or `spec-finish <target-repo> <change-name>` when ready to finalize.
+- When all tasks are done: report `<target-repo>`, branch, `<change-name>`, `<M>/<M>` completed tasks, check results, and recommend running `/spec-iterate` if manual testing reveals needed adjustments or `/spec-finish <target-repo> <change-name>` when ready to finalize.
 - When paused: report progress `<N>/<M>`, the blocker, and concrete options to proceed.

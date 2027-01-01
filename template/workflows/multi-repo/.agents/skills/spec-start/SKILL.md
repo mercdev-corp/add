@@ -93,4 +93,4 @@ Report:
 - SDD init status (if run) and created spec/change path + artifacts
 - Missing baseline files added to the plan (if any)
 - Root `plan/...` branch and push status (if linked)
-- Next step: run `spec-apply <target-repo> <change-name>`.
+- Next step: run `/spec-apply <target-repo> <change-name>`.

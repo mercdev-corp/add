@@ -50,7 +50,7 @@ Installed to `.agents/add/sdd.md` in the target project root. Used by ADD skills
 
 1. Verify `spec.md`, `plan.md`, and `tasks.md` all exist in `specs/<feature-dir>/`. If any required artifact is missing, stop and offer to create it first.
 2. Read `spec.md`, `plan.md`, `tasks.md`, and `.specify/memory/constitution.md` (if present).
-3. If all tasks are already checked, hand off to `spec-finish`.
+3. If all tasks are already checked, hand off to `/spec-finish`.
 4. Implement unchecked tasks sequentially (or invoke `/speckit.implement` if available), updating each completed item in `tasks.md` from `- [ ]` to `- [x]`.
 
 ## 6. Finalize / Archive Change

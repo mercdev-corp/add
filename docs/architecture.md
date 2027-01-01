@@ -123,7 +123,7 @@ Steps use heading `### Step <plan-id>: <title>` and may optionally be grouped un
 | `Goal` | Created by `idea-refine` | Prose in `sdd_language` | Prose in `sdd_language` | Concise objective. |
 | `Scope` | Created by `idea-refine` | Prose (may reference `IDEA.md`) | Prose (may reference `IDEA.md`) | Concrete scope boundary. |
 | `Acceptance criteria` | Created by `idea-refine` | Prose in `sdd_language` | Prose in `sdd_language` | Verifiable outcome. |
-| `Start command` | Created by `idea-refine` | `spec-start <plan-id> <change-name>` | `spec-start <target-repo> <plan-id> <change-name>` | Ready-to-run invocation hint. |
+| `Start command` | Created by `idea-refine` | `/spec-start <plan-id> <change-name>` | `/spec-start <target-repo> <plan-id> <change-name>` | Ready-to-run invocation hint. |
 | `Archive` | Lifecycle | Optional | Lifecycle | Relative path to completed/archived SDD spec (inside `<target-repo>` for multi-repo). |
 | `PR` | Lifecycle | Optional | Required when `Status` is `done` (with remote git platform) | Target repository PR/MR URL. |
 | `Reason` | Conditional | Required when `Status` is `skipped` | Required when `Status` is `skipped` | Explanation for skipping the step. |

@@ -95,7 +95,7 @@ status: ready
 - **Goal**: ...
 - **Scope**: ... (for single-step ideas, referencing `IDEA.md` is sufficient)
 - **Acceptance criteria**: ...
-- **Start command**: `spec-start <plan-id> <change-name>`
+- **Start command**: `/spec-start <plan-id> <change-name>`
 ```
 
 Lifecycle fields added later during implementation: `Archive`, `PR` (optional), `Reason` (required when `Status` is `skipped`), `Notes`.
@@ -118,4 +118,4 @@ Report:
 - Current working branch (noting if newly created).
 - Key clarifications added to `IDEA.md` (and whether `DATA.md` was created/updated).
 - Summary of `PLAN.md` (single-step or multi-step) and confirmation that `ideas/INDEX.md` is updated.
-- Recommended next step: run `spec-start <plan-id> <change-name>`.
+- Recommended next step: run `/spec-start <plan-id> <change-name>`.

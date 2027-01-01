@@ -99,7 +99,7 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
 10. **Initialize git repository / remote** *(only if missing or user asked)*:
     - Confirm with the user, run `git init -b <release_branch>`, and add remote `origin` with the provided URL (if given).
     - If this is a newly initialized empty repository (State 1, no commits yet), offer to create the initial commit on `<release_branch>` and optionally push it to `origin`.
-11. **Onboarding summary**: Show installed `add_version`, `structure`, `sdd_framework`, `sdd_language`, `versioning`, `ci_preset`, installed skills (`managed_skills`), and the first steps to create and refine an idea (`ideas/001_<title>/IDEA.md` -> `idea-refine` -> `spec-start` -> `spec-apply` -> optional `spec-iterate` -> `spec-finish`).
+11. **Onboarding summary**: Show installed `add_version`, `structure`, `sdd_framework`, `sdd_language`, `versioning`, `ci_preset`, installed skills (`managed_skills`), and the first steps to create and refine an idea (`ideas/001_<title>/IDEA.md` -> `/idea-refine` -> `/spec-start` -> `/spec-apply` -> optional `/spec-iterate` -> `/spec-finish`).
 12. **Finalize working branch** *(if changes were made on `add_apply_<version>`)*:
     - Commit the changes on `add_apply_<version>`.
     - As the final action, ask the user whether they want you to push the branch to the remote or merge it locally into `release_branch`.

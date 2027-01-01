@@ -414,6 +414,88 @@ class FrameworkIntegrityTests(unittest.TestCase):
         self.assertIn("skip when `structure` is `multi-repo`", apply_text)
         self.assertIn("In **both** cases (symlinked and copied)", apply_text)
 
+    def test_skill_next_step_commands_use_leading_slash(self) -> None:
+        skill_names_pattern = "|".join(re.escape(name) for name in EXPECTED_MULTI_SKILLS)
+        bare_skill_code_re = re.compile(rf"`(?:{skill_names_pattern})(?:\s|`)")
+        summary_heading_re = re.compile(r"(?m)^#{2,3}\s+(?:\d+\.\s+)?Summary\b")
+        next_h2_re = re.compile(r"(?m)^##\s+")
+
+        for workflow, expected_skills in (
+            ("single-repo", EXPECTED_SINGLE_SKILLS),
+            ("multi-repo", EXPECTED_MULTI_SKILLS),
+        ):
+            skills_root = TEMPLATE_DIR / "workflows" / workflow / ".agents" / "skills"
+            for skill_name in expected_skills:
+                skill_file = skills_root / skill_name / "SKILL.md"
+                text = skill_file.read_text(encoding="utf-8")
+                summary_match = summary_heading_re.search(text)
+                if not summary_match:
+                    continue
+                after = text[summary_match.end() :]
+                next_section = next_h2_re.search(after)
+                summary_body = after[: next_section.start()] if next_section else after
+                bare_match = bare_skill_code_re.search(summary_body)
+                self.assertIsNone(
+                    bare_match,
+                    f"Found skill command without leading '/' in Summary of {skill_file}: "
+                    f"{bare_match.group(0) if bare_match else ''}",
+                )
+
+        required_snippets: dict[str, tuple[str, ...]] = {
+            "workflows/single-repo/.agents/skills/idea-refine/SKILL.md": (
+                "- **Start command**: `/spec-start <plan-id> <change-name>`",
+                "run `/spec-start <plan-id> <change-name>`",
+            ),
+            "workflows/multi-repo/.agents/skills/idea-refine/SKILL.md": (
+                "- **Start command**: `/spec-start <target-repo> <plan-id> <change-name>`",
+                "Recommended first `/spec-start <target-repo> <plan-id> <change-name>` command",
+            ),
+            "workflows/single-repo/.agents/skills/spec-start/SKILL.md": (
+                "run `/spec-apply <change-name>`",
+            ),
+            "workflows/multi-repo/.agents/skills/spec-start/SKILL.md": (
+                "run `/spec-apply <target-repo> <change-name>`",
+            ),
+            "workflows/single-repo/.agents/skills/spec-apply/SKILL.md": (
+                "`/spec-iterate`",
+                "`/spec-finish <change-name>`",
+            ),
+            "workflows/multi-repo/.agents/skills/spec-apply/SKILL.md": (
+                "`/spec-iterate`",
+                "`/spec-finish <target-repo> <change-name>`",
+            ),
+            "workflows/single-repo/.agents/skills/spec-iterate/SKILL.md": (
+                "`/spec-iterate`",
+                "`/spec-finish <change-name>`",
+            ),
+            "workflows/multi-repo/.agents/skills/spec-iterate/SKILL.md": (
+                "`/spec-iterate`",
+                "`/spec-finish <target-repo> <change-name>`",
+            ),
+            "workflows/single-repo/.agents/skills/idea-continue/SKILL.md": (
+                "`/idea-refine`",
+                "`/spec-start`",
+            ),
+            "workflows/multi-repo/.agents/skills/idea-continue/SKILL.md": (
+                "`/idea-refine`",
+                "`/spec-start`",
+                "`/release-cut`",
+            ),
+        }
+        for rel, snippets in required_snippets.items():
+            text = (TEMPLATE_DIR / rel).read_text(encoding="utf-8")
+            for snippet in snippets:
+                self.assertIn(snippet, text, f"Missing '{snippet}' in {rel}")
+
+        for doc_rel in ("docs/architecture.md", "docs/skills-reference.md", "docs/howto-single-repo.md"):
+            doc_text = (REPO_ROOT / doc_rel).read_text(encoding="utf-8")
+            self.assertNotIn("`spec-start <", doc_text, f"Unslashed '`spec-start <' found in {doc_rel}")
+            self.assertNotIn(
+                "Start command**: `spec-start",
+                doc_text,
+                f"Unslashed Start command found in {doc_rel}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

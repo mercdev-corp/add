@@ -114,7 +114,7 @@ status: ready
 - **Goal**: Expose health check and Prometheus metrics endpoints.
 - **Scope**: See `IDEA.md`.
 - **Acceptance criteria**: `/health` returns 200 JSON; `/metrics` returns Prometheus text format with request counters and latency histograms; tests pass.
-- **Start command**: `spec-start 001.1.a health-metrics`
+- **Start command**: `/spec-start 001.1.a health-metrics`
 ```
 
 6. Updates `ideas/INDEX.md`:
@@ -146,7 +146,7 @@ What the agent does:
 - Verifies branch is not `main`.
 - Implements each task from `openspec/changes/health-metrics/tasks.md` sequentially (endpoint handlers, Prometheus middleware, unit & integration tests, `README.md` endpoint docs).
 - Checks off tasks `- [ ]` -> `- [x]`.
-- Leaves changes uncommitted and recommends `spec-iterate` or `spec-finish`.
+- Leaves changes uncommitted and recommends `/spec-iterate` or `/spec-finish`.
 
 ### 5. Iterate After Manual Testing (`/spec-iterate`)
 You test `/metrics` locally and notice p95 latency buckets are too coarse. Prompt:
@@ -159,7 +159,7 @@ What the agent does:
 1. Classifies feedback as **Level 2 — Specification adjustment** (changes observable metric buckets and acceptance criteria).
 2. Updates `openspec/changes/health-metrics/design.md` and appends a new task in `tasks.md`.
 3. Updates bucket config + tests, runs `pytest`, marks the new task `- [x]`.
-4. Leaves everything uncommitted (strict opt-in) and asks whether to commit/push or proceed to `spec-finish`.
+4. Leaves everything uncommitted (strict opt-in) and asks whether to commit/push or proceed to `/spec-finish`.
 
 ### 6. Finish (`/spec-finish health-metrics`)
 Prompt: `/spec-finish health-metrics`
@@ -200,7 +200,7 @@ What the agent does:
 1. Reads `ideas/INDEX.md` -> finds exactly **one** `in_progress` idea (`002_jwt_auth`), auto-selects it.
 2. Reads `PLAN.md`, `git rev-parse --abbrev-ref HEAD` (`feat/002.1.b/user-auth-model`), and `openspec list --json` (`user-auth-model`: `3/6`).
 3. Skips network calls because local state unambiguously identifies the next step.
-4. Prints a concise summary and **auto-resumes** via `spec-apply user-auth-model` from Task 4/6.
+4. Prints a concise summary and **auto-resumes** via `/spec-apply user-auth-model` from Task 4/6.
 
 When `002.2.a` completes, `ideas/INDEX.md` shows `Completed Phases: all (2/2)` and `Status: done`.
 

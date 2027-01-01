@@ -66,7 +66,7 @@ Installed to `.agents/add/sdd.md` in the target project root. Used by ADD skills
    ```
 2. Check the returned `state`:
    - `blocked`: stop, list missing required artifacts, and offer to finish them first.
-   - `all_done`: report that all tasks are complete and hand off to `spec-finish`.
+   - `all_done`: report that all tasks are complete and hand off to `/spec-finish`.
 3. Read every file listed in `contextFiles` (resolved relative to `<repo>/`; do not assume fixed filenames).
 4. Implement unchecked tasks (`- [ ]`) sequentially, updating each completed task to `- [x]`.
 
