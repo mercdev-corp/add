@@ -78,7 +78,7 @@ flowchart LR
 5. Create/update `DATA.md` only when substantive research data exists (no empty placeholders).
 6. Create/update `PLAN.md` using English structural markers and prose in `sdd_language`; validate consistency per `HOW_TO_USE_IDEAS.md`.
 7. Regenerate `ideas/INDEX.md` sorted alphabetically by directory name.
-8. Print summary with clarifications, plan overview, `INDEX.md` status, and recommended `spec-start` command.
+8. Print summary with clarifications, plan overview, `INDEX.md` status, and recommended `/spec-start` command.
 
 ### Outputs & Side Effects
 - Updated `IDEA.md`, optional `DATA.md`, created/updated `PLAN.md` (`status: ready`), refreshed `ideas/INDEX.md`.
@@ -95,7 +95,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Branch handling** | Creates `<prefix>/<num>_<title>` directly (`breaking/`, `major/`, `feat/`, `fix/`, `hotfix/`, `chore/`, `refactor/`, `docs/`, `test/`). Uses `git fetch origin` + `--no-track` if clean with remote; local `git checkout -b` otherwise. | Warns and proposes creating `idea/<num>_<title>` (from `origin/<release_branch>` when remote exists, or locally when `git_platform: local` / uncommitted `IDEA.md`). Offers to commit/push on confirmation and reminds to merge root PR. |
 | **Repo discovery** | Current repository only. | Dynamic discovery from root `AGENTS.md` (`## Repositories`) and/or `manifest.yml`. |
-| **`PLAN.md` step fields** | Omits `Target repo`; `Start command` is `spec-start <plan-id> <change-name>`. | Requires `Target repo`; `Start command` is `spec-start <target-repo> <plan-id> <change-name>`. |
+| **`PLAN.md` step fields** | Omits `Target repo`; `Start command` is `/spec-start <plan-id> <change-name>`. | Requires `Target repo`; `Start command` is `/spec-start <target-repo> <plan-id> <change-name>`. |
 | **Rollout order** | Single-step default; multi-step optional. | Dependency rollout order (contracts -> backend/clients -> E2E & infra). |
 
 ---
@@ -125,7 +125,7 @@ flowchart LR
 3. Ensure working branch (`<prefix>/<plan-id>/<change-name>` with plan, `<prefix>/<change-name>` ad-hoc).
 4. Follow `.agents/add/sdd.md` Sections 1–3 and 7: initialize SDD if missing (confirming interactive prompts), generate artifacts in dependency order in `sdd_language`, add `Plan: ./ideas/<idea_dir>/PLAN.md` and `Plan-ID: <plan-id>` when linked, include verification/test/`README.md`/CI/bootstrap tasks, and confirm readiness via Section 4.
 5. If linked to a plan, set step `Status` to `in_progress` (and frontmatter `ready` -> `in_progress`) and refresh `ideas/INDEX.md`.
-6. Report branch, SDD init status, artifacts, CI/bootstrap tasks, plan update status, and next command (`spec-apply`).
+6. Report branch, SDD init status, artifacts, CI/bootstrap tasks, plan update status, and next command (`/spec-apply`).
 
 ### Outputs & Side Effects
 - Working branch (and root `plan/<plan-id>` commit/push in multi-repo).
@@ -169,7 +169,7 @@ flowchart LR
 2. Verify current branch is **not** `release_branch`.
 3. Follow `.agents/add/sdd.md` Section 5: handle `blocked` (missing artifacts -> stop & offer to complete) or `all_done` (hand off to `spec-finish`). Print brief status summary.
 4. For each unchecked task: announce `Task K/M`, implement minimal focused changes, write/update unit/integration tests and run relevant checks, update `README.md` if public behavior changed, mark task `- [x]`.
-5. Print completion summary recommending `spec-iterate` (if manual testing needs adjustments) or `spec-finish`.
+5. Print completion summary recommending `/spec-iterate` (if manual testing needs adjustments) or `/spec-finish`.
 
 ### Outputs & Side Effects
 - Implemented code, tests, updated `README.md` (if applicable), checked-off SDD tasks (`- [x]`).
@@ -218,7 +218,7 @@ flowchart LR
 5. **Optional commit & push (strict opt-in)**:
    - If explicitly requested: check `git status --porcelain` for secrets/dumps/temp files, create Conventional Commit (no `Co-Authored-By`, no AI mention), push only if explicitly requested and remote exists. With auto-PR `ci_preset`, warn **not** to approve/merge before `spec-finish`.
    - If not explicitly requested: leave uncommitted and ask in the summary.
-6. Report branch, change, triage levels, updated files, checks, `README.md`, git status, and next step (`spec-iterate` or `spec-finish`).
+6. Report branch, change, triage levels, updated files, checks, `README.md`, git status, and next step (`/spec-iterate` or `/spec-finish`).
 
 ### Outputs & Side Effects
 - Updated code/tests, updated `README.md` (if needed), updated active SDD specs/tasks (L2/L3), updated `PLAN.md`/`IDEA.md`/`DATA.md`/`INDEX.md` (L3).

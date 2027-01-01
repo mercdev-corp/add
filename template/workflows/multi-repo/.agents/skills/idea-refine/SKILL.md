@@ -97,7 +97,7 @@ status: ready
 - **Goal**: ...
 - **Scope**: ... (for single-step ideas, referencing `IDEA.md` is sufficient)
 - **Acceptance criteria**: ...
-- **Start command**: `spec-start <target-repo> <plan-id> <change-name>`
+- **Start command**: `/spec-start <target-repo> <plan-id> <change-name>`
 ```
 
 Lifecycle fields added later during implementation: `PR`, `Archive`, `Reason` (required when `Status` is `skipped`), `Notes`.
@@ -120,4 +120,4 @@ Report:
 - Clarifications added to `IDEA.md` (and `DATA.md` status).
 - `PLAN.md` breakdown and confirmation that `ideas/INDEX.md` is updated.
 - Offer to commit and push `idea/<number_prefix>_<idea_title>` (if the user confirms; skip push for local-only repos) and remind them to merge its PR into `release_branch` in the root repo before starting implementation.
-- Recommended first `spec-start <target-repo> <plan-id> <change-name>` command.
+- Recommended first `/spec-start <target-repo> <plan-id> <change-name>` command.

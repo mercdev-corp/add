@@ -71,8 +71,8 @@ Then follow the matching scenario:
    - Active change on a non-release branch with unchecked tasks -> continue implementing following `spec-apply`.
    - All tasks checked on a non-release branch, not yet finalized/pushed, clean scope -> finalize following `spec-finish`.
 2. **Ask confirmation / choice**:
-   - `draft` (no `PLAN.md`) -> offer to run `idea-refine`.
-   - Ready to start a new step -> show the step and `spec-start` command; ask before starting (offer a choice if multiple steps are unblocked).
+   - `draft` (no `PLAN.md`) -> offer to run `/idea-refine`.
+   - Ready to start a new step -> show the step and `/spec-start` command; ask before starting (offer a choice if multiple steps are unblocked).
    - Open PR with failing CI -> show failing details and ask whether to fix in the current branch.
    - Dirty `git status` on `release_branch`, mismatched branch, or `PLAN.md`/git/SDD drift -> describe the mismatch and ask how to proceed.
 3. **Waiting on user / remote**:

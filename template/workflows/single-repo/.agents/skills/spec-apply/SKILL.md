@@ -24,7 +24,7 @@ Optional `<change-name>`.
 1. Read `ADD_config.yml` (`release_branch`, `sdd_language`, `sdd_framework`) and `.agents/add/sdd.md`.
 2. Scan active SDD changes following section 4 of `.agents/add/sdd.md`:
    - If `<change-name>` was provided, verify it exists; otherwise list active changes and let the user choose.
-   - If omitted and `0` active changes exist, suggest `spec-start` and stop.
+   - If omitted and `0` active changes exist, suggest `/spec-start` and stop.
    - If omitted and `1` active change exists, auto-select it and announce the selection and progress (`<completed>/<total>`).
    - If multiple active changes exist, ask the user which one to implement.
 
@@ -38,7 +38,7 @@ Optional `<change-name>`.
 
 Follow section 5 ("Apply Tasks") of `.agents/add/sdd.md`:
 - If required artifacts are missing (`blocked`), stop, list missing items, and offer to complete them first (in `sdd_language`).
-- If all tasks are already complete (`all_done`), hand off to `spec-finish <change-name>`.
+- If all tasks are already complete (`all_done`), hand off to `/spec-finish <change-name>`.
 - Read all context files referenced by the active change.
 - Print a brief summary: branch, `<change-name>`, progress `<completed>/<total>`, and remaining tasks.
 
@@ -64,5 +64,5 @@ For each unchecked task in order:
 
 ## 5. Summary
 
-- When all tasks are done: report branch, `<change-name>`, `<M>/<M>` completed tasks, test/check results, and recommend running `spec-iterate` if manual testing reveals needed adjustments or `spec-finish <change-name>` when ready to finalize.
+- When all tasks are done: report branch, `<change-name>`, `<M>/<M>` completed tasks, test/check results, and recommend running `/spec-iterate` if manual testing reveals needed adjustments or `/spec-finish <change-name>` when ready to finalize.
 - When paused: report progress `<N>/<M>`, the blocker, and concrete options to proceed.

@@ -86,6 +86,7 @@ This guide explains how to extend and modify the **ADD (AI-Driven Development)**
    - Use **relative markdown links** only for files inside the same workflow subtree (e.g., `../../../ideas/HOW_TO_USE_IDEAS.md`, `./references/...`).
    - Reference target-repo root paths (`ADD_config.yml`, `.agents/add/sdd.md`, `ideas/INDEX.md`) in backticks so links never break when skills are copied or linked into other agent directories.
 4. Keep commands cross-platform and ensure the skill never commits directly to `release_branch`.
+   - Prefix user-facing next-step skill recommendations in `SKILL.md` (and `PLAN.md` `Start command` templates) with a leading `/` (e.g., `` `/spec-apply <change-name>` ``).
 5. Update `HOW_TO_USE_IDEAS.md`, [APPLY.md](./APPLY.md) (onboarding summary if relevant), [README.md](./README.md), and the affected pages in [docs/](./docs/README.md) (especially [docs/skills-reference.md](./docs/skills-reference.md) and [docs/workflows.md](./docs/workflows.md)).
 6. Update `EXPECTED_SINGLE_SKILLS` / `EXPECTED_MULTI_SKILLS` in [tests/test_framework.py](./tests/test_framework.py).
 
@@ -113,7 +114,7 @@ This guide explains how to extend and modify the **ADD (AI-Driven Development)**
 
 Before pushing any change:
 
-1. **Branch**: Work on a separate `feat/` or `fix/` branch — never push directly to `main`.
+1. **Branch**: Fetch the latest remote changes first (`git fetch origin`) and create a separate `feat/` or `fix/` branch from the updated `origin/main` — never push directly to `main`.
 2. **Tests**: Run:
    ```text
    python3 -m unittest discover -s tests -v

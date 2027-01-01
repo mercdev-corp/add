@@ -26,7 +26,7 @@ If the feedback or desired behavior is ambiguous, ask clarifying questions befor
 
 1. Read root `ADD_config.yml` (`release_branch`, `sdd_language`, `sdd_framework`, `ci_preset`) and `.agents/add/sdd.md`.
 2. Resolve `<target-repo>` and the active SDD change via section 4 of `.agents/add/sdd.md` (scanning cloned child repos from root `AGENTS.md` / `manifest.yml` if omitted; for in-place SDD tools like `spec-kit`, `kiro`, or `tessl`, treat changes with all tasks checked that match the current branch or an `in_progress` `PLAN.md` step as pending finalization and valid targets).
-   - If `0` active changes exist, inform the user and ask whether to start a new iteration with `spec-start`.
+   - If `0` active changes exist, inform the user and ask whether to start a new iteration with `/spec-start`.
    - If multiple exist, ask the user to choose.
 3. Verify the branch inside `<target-repo>`:
    ```text
@@ -74,7 +74,7 @@ If classification is ambiguous (or affects another child repository), stop and c
   4. If pushing with an auto-PR `ci_preset`, remind the user **not** to approve or merge either PR until `spec-finish` archives the SDD change and updates `PLAN.md` to `done`.
 - **If the user did NOT explicitly request commit/push**:
   - Leave all changes uncommitted in `<target-repo>` (and in root repo if Level 3 edited root files).
-  - Explicitly ask in the summary whether they want you to commit/push now or keep working locally before `spec-finish`.
+  - Explicitly ask in the summary whether they want you to commit/push now or keep working locally before `/spec-finish`.
 
 ## Guardrails
 
@@ -92,4 +92,4 @@ Report:
 - Summary of updated files, spec artifacts, and root plan/idea docs
 - Verification check results and `<target-repo>/README.md` status
 - Git status: commit hash(es) & push result(s) (if requested), OR explicit question asking whether to commit/push now or keep changes local
-- Next step: run `spec-iterate` again for more feedback, or `spec-finish <target-repo> <change-name>` when ready to finalize
+- Next step: run `/spec-iterate` again for more feedback, or `/spec-finish <target-repo> <change-name>` when ready to finalize

@@ -103,5 +103,5 @@ Once all CI and E2E gates are green:
 
 ### Hotfix
 1. In the affected service repo, branch `hotfix/<short-name>` from `<release_branch>` (or the deployed tag if `<release_branch>` has diverged).
-2. Fix the defect + add a regression test -> `spec-finish` / merge PR -> obtain the new version tag/commit.
+2. Fix the defect + add a regression test -> `/spec-finish` / merge PR -> obtain the new version tag/commit.
 3. Cut the next release in `<infra-repo>` following steps 2–5.

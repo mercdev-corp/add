@@ -83,9 +83,9 @@ Then follow the matching scenario:
    - All tasks checked on a non-release branch, not yet finalized/pushed, clean hygiene -> finalize following `spec-finish`.
    - Target repo PR is already merged, but root `plan/...` update (`PLAN.md` + `ideas/INDEX.md`) is unfinished and root tree is clean -> finish the root update step from `spec-finish` and remind the user to approve/merge the root PR.
 2. **Ask confirmation / choice**:
-   - `draft` (no `PLAN.md`) -> offer `idea-refine` (or remind about merging an open green `idea/...` PR).
-   - Ready to start a new step -> show step details and `spec-start` command; ask confirmation before starting (offer choice if multiple steps are unblocked).
-   - Ready for `release-cut` (phase or entire idea complete) -> summarize PR/tag readiness and ask confirmation.
+   - `draft` (no `PLAN.md`) -> offer `/idea-refine` (or remind about merging an open green `idea/...` PR).
+   - Ready to start a new step -> show step details and `/spec-start` command; ask confirmation before starting (offer choice if multiple steps are unblocked).
+   - Ready for `/release-cut` (phase or entire idea complete) -> summarize PR/tag readiness and ask confirmation.
    - Open PR with failing CI -> show failure details and ask whether to fix on that branch.
    - Dirty working tree on `release_branch` / mismatched branch / `PLAN.md` vs git vs SDD drift -> describe the discrepancy and ask how to proceed.
 3. **Waiting on developer (+ parallel option)**:

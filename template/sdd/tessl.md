@@ -37,7 +37,7 @@ Installed to `.agents/add/sdd.md` in the target project root. Used by ADD skills
 
 1. Read the target `*.spec.md`, any linked context files, and its task checklist.
 2. If required spec sections are incomplete or ambiguous, stop and clarify with the user first.
-3. If all checklist tasks are already complete (`all_done`), hand off to `spec-finish`.
+3. If all checklist tasks are already complete (`all_done`), hand off to `/spec-finish`.
 4. Implement each task (or run Tessl's generation/sync workflow as configured by the project), ensuring the implementation satisfies the spec and checking off completed items (`- [ ]` -> `- [x]`).
 
 ## 6. Finalize / Archive Change

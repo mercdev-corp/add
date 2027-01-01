@@ -44,7 +44,7 @@ Installed to `.agents/add/sdd.md` in the target project root. Used by ADD skills
 
 1. Verify `requirements.md`, `design.md`, and `tasks.md` all exist. If any file is missing, stop and offer to complete it first.
 2. Read all three files (plus any `.kiro/steering/*.md` files if present).
-3. If all tasks in `tasks.md` are checked, hand off to `spec-finish`.
+3. If all tasks in `tasks.md` are checked, hand off to `/spec-finish`.
 4. Implement unchecked tasks sequentially, marking each completed item `- [ ]` -> `- [x]`.
 
 ## 6. Finalize / Archive Change

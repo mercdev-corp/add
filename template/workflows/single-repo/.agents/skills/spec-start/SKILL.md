@@ -75,4 +75,4 @@ Report:
 - Created change path and list of artifacts
 - CI workflow updates planned (if any)
 - `PLAN.md` / `ideas/INDEX.md` update status (if linked)
-- Next step: run `spec-apply <change-name>`.
+- Next step: run `/spec-apply <change-name>`.
