@@ -19,6 +19,7 @@ This guide explains how to extend and modify the **ADD (AI-Driven Development)**
 | [APPLY.md](./APPLY.md) | Agent protocol for install, multi-agent onboarding, and safe updates. |
 | [AGENTS.md](./AGENTS.md) | Maintainer workflow rules for this repository. |
 | [VERSION](./VERSION) | Current ADD release version (must match `add_version` in config template). |
+| [CHANGELOG.md](./CHANGELOG.md) | Version history and sequential `Agent Upgrade Steps` used by [APPLY.md](./APPLY.md). |
 | [docs/](./docs/README.md) | Detailed technical documentation, architecture, workflows, skills reference, and how-to guides. |
 | [template/ADD_config.yml](./template/ADD_config.yml) | Project configuration template (`snake_case` keys). |
 | [template/AGENTS.md](./template/AGENTS.md) | Selectable default agent rules for target projects. |
@@ -48,7 +49,7 @@ This guide explains how to extend and modify the **ADD (AI-Driven Development)**
 
 ### 2. Adding a New CI Preset
 
-1. Create `template/ci/<platform>/` mirroring the exact target repository layout (e.g., `.github/workflows/...`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`).
+1. Create `template/ci/<platform>/` mirroring the exact target repository layout (e.g., `.github/workflows/...`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`), including a `# TODO` placeholder for project test/lint/build and optional dependency vulnerability audit steps.
 2. Add `template/ci/<platform>/README.md` covering:
    - Single-repo vs multi-repo installation (and host/reusable repo setup if supported).
    - Required tokens, scopes, and platform settings.
@@ -121,6 +122,6 @@ Before pushing any change:
    ```
    All tests must pass (`OK`).
 3. **YAML check**: If you added or edited `.yml` / `.yaml` files, parse them with `yaml.safe_load_all` (if `PyYAML` is installed).
-4. **Version bump**: Increment the minor version in [VERSION](./VERSION) relative to `origin/main` (if unchanged) and update `add_version` in [template/ADD_config.yml](./template/ADD_config.yml) to match.
+4. **Version bump & changelog**: Increment the minor version in [VERSION](./VERSION) relative to `origin/main` (if unchanged), update `add_version` in [template/ADD_config.yml](./template/ADD_config.yml) to match, and add/update the matching `## <version>` section (`### Changes` and `### Agent Upgrade Steps`) in [CHANGELOG.md](./CHANGELOG.md).
 5. **Commit style**: Use [Conventional Commits](https://www.conventionalcommits.org/) with no `Co-Authored-By` trailers and no AI attribution.
 6. **Release tag**: After merging to `main`, create a git tag matching [VERSION](./VERSION) so multi-agent onboarding in [APPLY.md](./APPLY.md) can resolve historical versions accurately.

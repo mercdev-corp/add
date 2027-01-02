@@ -38,7 +38,7 @@ ci:
     # Replace 'main' with your release_branch if different
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   script:
-    # TODO: Replace with your project's runtime setup, lint, test, and build steps
+    # TODO: Replace with your project's runtime setup, lint, test, build, and optional dependency vulnerability audit steps (e.g., npm audit, pip-audit, govulncheck, cargo audit)
     - echo "Configure project test and lint commands here"
 
 approve_and_merge:

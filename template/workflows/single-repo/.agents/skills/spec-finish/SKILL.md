@@ -29,14 +29,14 @@ Optional `<change-name>`. If omitted, discover active (or pending-finalization, 
 
 ### 2. Run Verification Checks
 
-1. Run the project's full test, lint, typecheck, and build checks defined in `AGENTS.md` / project tooling.
+1. Run the project's full test, lint, typecheck, build, and dependency vulnerability audit checks defined in `AGENTS.md` / project tooling (skip the local dependency vulnerability check if the project's CI/CD pipeline already runs it).
 2. **CRITICAL**: if any check fails, STOP, report the failure output, and do NOT finalize, commit, or push.
 
 ### 3. Verify `README.md`, CI Workflow, and Secret Hygiene
 
 1. Inspect changed files (`git status --porcelain`). If a remote exists with `origin/<release_branch>`, also inspect `git diff --stat origin/<release_branch>...HEAD`.
 2. Confirm `README.md` reflects any changes to public behavior, APIs, structure, or commands. Update it or confirm with the user if outdated.
-3. When `ci_preset` is not `none`, verify the CI workflow file (e.g., `.github/workflows/ci.yml`, `.gitlab-ci.yml`, or `bitbucket-pipelines.yml`) exists, has no remaining `# TODO` placeholder steps if runnable checks now exist, and stays in sync with any test/lint/build commands added or changed in this iteration.
+3. When `ci_preset` is not `none`, verify the CI workflow file (e.g., `.github/workflows/ci.yml`, `.gitlab-ci.yml`, or `bitbucket-pipelines.yml`) exists, has no remaining `# TODO` placeholder steps if runnable checks now exist, and stays in sync with any test/lint/build/dependency-audit commands added or changed in this iteration.
 4. Check for accidental secrets (`.env*` with real credentials, tokens, private keys), local dumps/backups, or temp artifacts. If found, **STOP** and warn the user.
 
 ### 4. Finalize / Archive SDD Change

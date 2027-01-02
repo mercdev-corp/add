@@ -44,7 +44,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || (github.event.issue.number && format('refs/pull/{0}/head', github.event.issue.number)) || github.sha }}
           fetch-depth: 0
 
-      # TODO: Replace with your project's runtime setup, lint, test, and build steps
+      # TODO: Replace with your project's runtime setup, lint, test, build, and optional dependency vulnerability audit steps (e.g., npm audit, pip-audit, govulncheck, cargo audit)
       - name: Run checks
         run: echo "Configure project test and lint commands here"
 

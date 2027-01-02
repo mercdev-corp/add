@@ -232,19 +232,20 @@ Whenever the target git repository is already initialized and non-empty (has exi
 ### 4.3 Safe Update and Pruning Protocol (Section 4)
 
 1. Compare local `add_version` against `./VERSION` on the ADD repository's `main` branch. Stop if identical.
-2. Ask for user confirmation before upgrading.
-3. Compare keys in [template/ADD_config.yml](../template/ADD_config.yml) against local `ADD_config.yml`; prompt only for newly introduced keys and never overwrite existing values.
-4. Compute the old ADD-managed skill set from `managed_skills` (fallback: local `SKILL.md` frontmatters with `metadata.managed_by: add`).
-5. Against `template/workflows/<structure>/.agents/skills/`:
+2. Ask for user confirmation before upgrading (summarizing notable entries from [CHANGELOG.md](../CHANGELOG.md)).
+3. Walk [CHANGELOG.md](../CHANGELOG.md) chronologically (oldest to newest) for every version strictly newer than local `add_version` up to `./VERSION` and execute each version's `Agent Upgrade Steps` alongside the sync steps below.
+4. Compare keys in [template/ADD_config.yml](../template/ADD_config.yml) against local `ADD_config.yml`; prompt only for newly introduced keys and never overwrite existing values.
+5. Compute the old ADD-managed skill set from `managed_skills` (fallback: local `SKILL.md` frontmatters with `metadata.managed_by: add`).
+6. Against `template/workflows/<structure>/.agents/skills/`:
    - **Update** existing ADD-managed skills (including `references/`).
    - **Install** newly added ADD skills.
    - **Remove** obsolete skills **only** if present in the old ADD-managed set. Never delete user-authored or SDD framework skills.
-6. Sync changes into every destination root listed in `agent_skill_links` (both Unix symlinks and Windows copied directories: add newly introduced skills and remove obsolete/dangling ADD skills).
-7. Overwrite `ideas/HOW_TO_USE_IDEAS.md`; **never** overwrite `ideas/INDEX.md` or any idea folder.
-8. Update `.agents/add/sdd.md` from `template/sdd/<sdd_framework>.md` (for `custom`, preserve local edits and show a diff summary if headings changed).
-9. If `ci_preset` is a built-in preset, compare installed workflows against `template/ci/<platform>/` and offer a guided update/diff (preserving project test/lint commands, `base_branch`, and `versioning`).
-10. Notify the user if `template/AGENTS.md` introduced new optional rule sections; when adding accepted sections, strip template-only `<!-- optional-rule-section -->` markers and the initialization blockquote, and clean any leftover markers in local `AGENTS.md`.
-11. Update `add_version` and `managed_skills` in `ADD_config.yml`.
+7. Sync changes into every destination root listed in `agent_skill_links` (both Unix symlinks and Windows copied directories: add newly introduced skills and remove obsolete/dangling ADD skills).
+8. Overwrite `ideas/HOW_TO_USE_IDEAS.md`; **never** overwrite `ideas/INDEX.md` or any idea folder.
+9. Update `.agents/add/sdd.md` from `template/sdd/<sdd_framework>.md` (for `custom`, preserve local edits and show a diff summary if headings changed).
+10. If `ci_preset` is a built-in preset, compare installed workflows against `template/ci/<platform>/` and offer a guided update/diff (preserving project test/lint commands, `base_branch`, and `versioning`).
+11. Notify the user if `template/AGENTS.md` introduced new optional rule sections; when adding accepted sections, strip template-only `<!-- optional-rule-section -->` markers and the initialization blockquote, and clean any leftover markers in local `AGENTS.md`.
+12. Update `add_version` and `managed_skills` in `ADD_config.yml`.
 
 > **Multi-repo install notes (`APPLY.md` Section 3)**: SDD initialization (Step 8) is **skipped** in `multi-repo` mode because SDD lives inside each `<target-repo>` (initialized on first `spec-start`), never in the root planning repository. Root `manifest.yml` (`versioning: none`) and root `.gitignore` entries for cloned child repos are configured by default during setup. For empty repositories (State 1), Step 10 offers an initial commit on `<release_branch>` after `git init`.
 
@@ -257,7 +258,7 @@ Whenever the target git repository is already initialized and non-empty (has exi
 | `Code Naming Conventions` | Optional | Extract magic values to named constants; follow language casing conventions. |
 | `File Naming and Formatting Conventions` | Optional | Language-standard file naming and mandatory auto-formatting. |
 | `Approaches and Patterns` | Optional | Engineering principles (KISS, DRY, TDD, SOLID, GRASP), security audit, performance review. |
-| `Testing and Verification` | Optional | Domain-agnostic unit and integration test expectations (modules, services, APIs, UI, or cross-component flows) and full suite execution. |
+| `Testing and Verification` | Optional | Domain-agnostic unit and integration test expectations (modules, services, APIs, UI, or cross-component flows), full suite execution, and pre-commit dependency vulnerability auditing (skippable locally when enforced in CI/CD). |
 | `Commits` | Optional | Conventional Commits and logical grouping/squashing. |
 | `SDD` | Mandatory | Enforces `sdd_language` from `ADD_config.yml` for all specification artifacts. |
 | `ADD Workflow` | Mandatory | No commits to `release_branch`, keep `README.md` current, secret hygiene, `ideas/INDEX.md` sync. |
