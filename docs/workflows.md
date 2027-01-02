@@ -134,7 +134,7 @@ When `spec-start` runs in multi-repo mode, it inspects `<target-repo>` for basel
 2. **`README.md`**: Role, stack, external deps (linking `./manifest.yml`), layout, runnable commands, current behavior.
 3. **`manifest.yml`**: Identity (`project`, `service`), `description`, and real `reqs` per [manifest.md](../template/workflows/multi-repo/.agents/skills/release-cut/references/manifest.md).
 4. **Build / verification entrypoint**: Standard ecosystem runner (`package.json`, `pyproject.toml`, `go test`, `cargo`, `Taskfile`, or `Makefile`) with real working commands.
-5. **CI workflow** *(when `ci_preset != none`)*: Thin caller workflow referencing `ci_reusable_repo` (GitHub/GitLab) or `bitbucket-pipelines.yml` (Bitbucket).
+5. **CI workflow** *(when `ci_preset != none`)*: Thin caller workflow referencing `ci_reusable_repo` (GitHub/GitLab) or `bitbucket-pipelines.yml` (Bitbucket), recommending a dependency vulnerability audit step where applicable.
 6. **`.gitignore`**: Excludes fetched `manifest.yml` deps (`.deps/`, `vendor/`), real secrets (`.env*` while keeping `*.example`), dumps, backups, and build outputs.
 
 ### 3.5 `manifest.yml` Dependency Model by Role

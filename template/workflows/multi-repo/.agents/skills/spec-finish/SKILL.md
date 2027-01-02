@@ -30,7 +30,7 @@ If omitted, scan locally cloned child repositories (from root `AGENTS.md` / `man
 
 ### 2. Run Verification Checks
 
-1. Inspect `<target-repo>/AGENTS.md` and project build/test configs to identify all required checks (tests, lint, typecheck, build, contract validation).
+1. Inspect `<target-repo>/AGENTS.md` and project build/test configs to identify all required checks (tests, lint, typecheck, build, contract validation, and dependency vulnerability audit unless already enforced by CI/CD).
 2. Run all required checks inside `<target-repo>`.
 3. **CRITICAL**: if any check fails, STOP, report errors, and do NOT finalize, commit, or push.
 
@@ -38,7 +38,7 @@ If omitted, scan locally cloned child repositories (from root `AGENTS.md` / `man
 
 1. Inspect changed files: `git -C <target-repo> status --porcelain` and `git -C <target-repo> diff --stat origin/<release_branch>...HEAD`.
 2. Confirm `<target-repo>/README.md` reflects any changes to public behavior, APIs, structure, or commands. Update or confirm with the user if outdated.
-3. When `ci_preset` is not `none`, verify the CI workflow file inside `<target-repo>` (e.g., `.github/workflows/ci.yml`, `.gitlab-ci.yml`, or `bitbucket-pipelines.yml`) exists, has no remaining `# TODO` placeholder steps if runnable checks now exist, and stays in sync with any test/lint/build commands added or changed in this iteration.
+3. When `ci_preset` is not `none`, verify the CI workflow file inside `<target-repo>` (e.g., `.github/workflows/ci.yml`, `.gitlab-ci.yml`, or `bitbucket-pipelines.yml`) exists, has no remaining `# TODO` placeholder steps if runnable checks now exist, and stays in sync with any test/lint/build/dependency-audit commands added or changed in this iteration.
 4. If the change included `repo-bootstrap` files, verify they contain real project data (no empty stubs or TODO placeholders) and commands work.
 5. Check for accidental secrets (`.env*` with real credentials, tokens, private keys), local dumps/backups, or fetched dependencies not excluded by `.gitignore`. Also confirm no `../<sibling-repo>` references were introduced. If any issue is found, **STOP** and warn the user.
 

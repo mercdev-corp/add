@@ -46,7 +46,7 @@ Every adapter implements these seven required headings (enforced by [tests/test_
 
 ## Part 2: Native CI/CD Presets
 
-ADD provides optional CI/CD presets that automate **PR/MR creation**, **approval-gated merging**, and **idempotent version tagging** entirely inside native CI runners — no external webhook servers or bots required. Scripts use POSIX `sh` inside minimal `alpine:3.20` containers (or `ubuntu-latest` on GitHub Actions).
+ADD provides optional CI/CD presets that automate **PR/MR creation**, **approval-gated merging**, and **idempotent version tagging** entirely inside native CI runners — no external webhook servers or bots required. Scripts use POSIX `sh` inside minimal `alpine:3.20` containers (or `ubuntu-latest` on GitHub Actions). During initialization ([APPLY.md](../APPLY.md)), agents also offer adding a dependency vulnerability audit step (e.g., `npm audit`, `pip-audit`, `govulncheck`, `cargo audit`, or a platform/online scanner) to built-in or existing/custom CI pipelines, allowing the local pre-commit dependency audit in `AGENTS.md` to be skipped.
 
 ### 2.1 Platform Comparison Matrix
 

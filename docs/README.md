@@ -22,6 +22,7 @@ For a high-level introduction, see the root [README.md](../README.md). To instal
 | [README.md](../README.md) | High-level project overview and quick start. |
 | [APPLY.md](../APPLY.md) | Agent protocol for installation, multi-agent onboarding, and safe updates. |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Invariants and checklists for extending SDD adapters, CI presets, skills, config keys, and workflows. |
+| [CHANGELOG.md](../CHANGELOG.md) | Version history and sequential `Agent Upgrade Steps` for upgrading existing ADD installations. |
 | [AGENTS.md](../AGENTS.md) | Maintainer rules for developing the ADD framework repository itself. |
 | [template/ADD_config.yml](../template/ADD_config.yml) | Canonical configuration template (`snake_case` keys). |
 | [template/AGENTS.md](../template/AGENTS.md) | Selectable default agent rules installed into target projects. |

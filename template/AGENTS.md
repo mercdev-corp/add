@@ -35,6 +35,7 @@ Magic values MUST be extracted into named constants — avoid raw literals in co
 - **Test requirements**: ALWAYS write and maintain both unit tests (for isolated logic, algorithms, utilities, modules, or state stores) and integration tests (for user flows, API/service flows, or cross-component interactions).
 - **Running tests**: ALWAYS run the full test suite before completing a task. Fix any failures in new code; if existing tests directly contradict changes made to satisfy new requirements, update those tests accordingly. When the right resolution is ambiguous, ask the user whether to adjust the new implementation to match existing tests or update the existing tests, and explain the impact of each choice on the project and its behavior.
 - **Integration scenarios**: Whenever adding or modifying UI, API, or cross-module functionality, update or add corresponding integration tests.
+- **Dependency vulnerability audit**: Before committing changes, check project dependencies for known vulnerabilities using ecosystem tooling (e.g., `npm audit`, `pip-audit`, `govulncheck`, `cargo audit`, `composer audit`) or an online vulnerability scanning service (e.g., Dependabot, Snyk, OSV, platform dependency scanning). If the project's CI/CD pipeline already runs an automated dependency vulnerability check, this local pre-commit check may be skipped.
 
 ## Commits
 <!-- optional-rule-section -->

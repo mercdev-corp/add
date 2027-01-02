@@ -56,7 +56,7 @@ Follow sections 1–3 and 7 of `.agents/add/sdd.md`:
 2. Propose/create the change `<change-name>` and generate all required artifacts in dependency order.
 3. Write every artifact in `sdd_language` from `ADD_config.yml` (keeping English technical terms and identifiers).
 4. When linked to a `PLAN.md` step, include `Plan: ./ideas/<idea_dir>/PLAN.md` and `Plan-ID: <plan-id>` metadata as specified in `.agents/add/sdd.md`.
-5. Include test/lint/build verification tasks, `README.md` updates (when public behavior, APIs, or commands change), and CI workflow setup/updates (if Step 1 found a missing, placeholder `# TODO`, or outdated CI workflow) in the task checklist.
+5. Include test/lint/build verification tasks, dependency vulnerability verification tasks (when applicable and not already enforced in CI), `README.md` updates (when public behavior, APIs, or commands change), and CI workflow setup/updates (if Step 1 found a missing, placeholder `# TODO`, or outdated CI workflow) in the task checklist.
 6. Confirm artifact readiness per section 4 of `.agents/add/sdd.md`.
 
 ### 4. Update `PLAN.md` and `ideas/INDEX.md` (If Linked to a Plan)

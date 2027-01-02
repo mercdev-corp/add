@@ -90,7 +90,7 @@ Open your AI agent in your project folder and prompt it:
 Read https://raw.githubusercontent.com/mercdev-corp/add/refs/heads/main/APPLY.md and follow instructions to apply ADD framework in this project.
 ```
 
-[APPLY.md](./APPLY.md) guides the agent to detect your project state, ask only the relevant setup questions, install or safely update ADD files, and optionally configure SDD and CI automation.
+[APPLY.md](./APPLY.md) guides the agent to detect your project state, ask only the relevant setup questions, install or safely update ADD files, and optionally configure SDD, CI automation, and CI dependency vulnerability checks.
 
 ## Workflows
 
@@ -167,6 +167,7 @@ Workflow steps:
 ├── APPLY.md                          # Agent instructions for install, onboarding, and updates
 ├── AGENTS.md                         # Guidelines for developing this repository
 ├── CONTRIBUTING.md                   # Guide for extending SDD adapters, CI presets, and skills
+├── CHANGELOG.md                      # Version history and sequential agent upgrade guide
 ├── VERSION                           # Current ADD framework version
 ├── docs/                             # Technical documentation, references, and how-to guides
 ├── tests/                            # Validation tests for template and docs integrity

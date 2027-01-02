@@ -30,7 +30,7 @@ Plan these files in the change's design artifact and add a **Repository Bootstra
 
 - Use the ecosystem's standard cross-platform runner (e.g., `package.json` scripts, `pyproject.toml` / `pytest`, `go test`, `cargo`, `Taskfile`, or `Makefile` if the project already uses Make).
 - Include only real, working commands — never empty placeholder targets.
-- Typical operations to expose: dependency fetch (from `manifest.yml`), codegen, test, lint, build, and combined `check`.
+- Typical operations to expose: dependency fetch (from `manifest.yml`), codegen, test, lint, build, dependency vulnerability audit, and combined `check`.
 
 ## 5. CI Workflow (When Using a CI Preset)
 
@@ -45,6 +45,7 @@ Plan these files in the change's design artifact and add a **Repository Bootstra
   - Remind the user to configure the masked `GITLAB_TOKEN` CI/CD variable (`api` + `write_repository`).
 - When `ci_preset` is `bitbucket-auto-pr-merge-tag`:
   - Add `bitbucket-pipelines.yml` (see `template/ci/bitbucket/README.md`) and remind the user to configure the secured `BITBUCKET_TOKEN` variable (`pullrequest:write` + `repository:write`) and optional `VERSIONING` override.
+- Recommend adding a dependency vulnerability audit step in the CI check job (e.g., `npm audit`, `pip-audit`, `govulncheck`, `cargo audit`, or a platform scanner) when applicable for the stack so local pre-commit dependency checks can be skipped.
 
 ## 6. `.gitignore`
 

@@ -257,7 +257,7 @@ flowchart LR
 
 ### Execution Logic
 1. Verify branch is not `release_branch` and **zero** unchecked tasks (`- [ ]`) remain.
-2. Run full project verification suite (tests, lint, typecheck, build, contract validation).
+2. Run full project verification suite (tests, lint, typecheck, build, contract validation, and dependency vulnerability audit unless already enforced by CI/CD).
 3. Inspect `git status --porcelain` and `git diff --stat origin/<release_branch>...HEAD` (when remote exists). Verify `README.md`, CI workflow `# TODO` placeholders (single-repo) or `repo-bootstrap` completeness (multi-repo), secret hygiene (no `.env*`, tokens, private keys, dumps, temp files), and multi-repo isolation (`../sibling`).
 4. Finalize/archive SDD change per `.agents/add/sdd.md` Section 6; record resulting `Archive` path.
 5. Update `PLAN.md` (`Status: done` or `skipped` with `Reason`, `Archive`, `Notes`, recalculate frontmatter `status`) and refresh `ideas/INDEX.md` — see timing difference below.

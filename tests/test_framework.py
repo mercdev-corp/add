@@ -126,6 +126,7 @@ def _iter_repo_text_files() -> list[Path]:
     files = [
         REPO_ROOT / "AGENTS.md",
         REPO_ROOT / "APPLY.md",
+        REPO_ROOT / "CHANGELOG.md",
         REPO_ROOT / "CONTRIBUTING.md",
         REPO_ROOT / "README.md",
     ]
@@ -146,6 +147,7 @@ class FrameworkIntegrityTests(unittest.TestCase):
             self.assertRegex(key, r"^[a-z][a-z0-9_]*$", f"Config key is not snake_case: {key}")
 
     def test_expected_template_structure_exists(self) -> None:
+        self.assertTrue((REPO_ROOT / "CHANGELOG.md").is_file())
         self.assertTrue((REPO_ROOT / "CONTRIBUTING.md").is_file())
         self.assertTrue((TEMPLATE_DIR / "AGENTS.md").is_file())
         self.assertTrue((TEMPLATE_DIR / "ADD_config.yml").is_file())
@@ -239,6 +241,7 @@ class FrameworkIntegrityTests(unittest.TestCase):
         md_files = [
             REPO_ROOT / "AGENTS.md",
             REPO_ROOT / "APPLY.md",
+            REPO_ROOT / "CHANGELOG.md",
             REPO_ROOT / "CONTRIBUTING.md",
             REPO_ROOT / "README.md",
         ]
@@ -495,6 +498,89 @@ class FrameworkIntegrityTests(unittest.TestCase):
                 doc_text,
                 f"Unslashed Start command found in {doc_rel}",
             )
+
+    def test_dependency_vulnerability_audit_guidance(self) -> None:
+        agents_text = (TEMPLATE_DIR / "AGENTS.md").read_text(encoding="utf-8")
+        testing_section = agents_text.split("## Testing and Verification", 1)[1].split("## ", 1)[0]
+        self.assertIn("Dependency vulnerability audit", testing_section)
+        self.assertIn("npm audit", testing_section)
+        self.assertIn("online vulnerability scanning service", testing_section)
+        self.assertIn("may be skipped", testing_section)
+        self.assertIn("CI/CD pipeline", testing_section)
+
+        apply_text = (REPO_ROOT / "APPLY.md").read_text(encoding="utf-8")
+        sec2_text = apply_text.split("## 2. Interactive Setup Questionnaire", 1)[1].split(
+            "## 3. Installation Steps", 1
+        )[0]
+        sec3_text = apply_text.split("## 3. Installation Steps", 1)[1].split(
+            "## 4. Update Existing ADD Setup", 1
+        )[0]
+        self.assertIn("CI dependency vulnerability audit", sec2_text)
+        self.assertIn("may be skipped", sec2_text)
+        self.assertIn("Existing / custom CI", sec3_text)
+        self.assertIn("dependency vulnerability audit step", sec3_text)
+
+        for ci_rel in (
+            "ci/github/.github/workflows/ci.yml",
+            "ci/gitlab/.gitlab-ci.yml",
+            "ci/bitbucket/bitbucket-pipelines.yml",
+        ):
+            ci_text = (TEMPLATE_DIR / ci_rel).read_text(encoding="utf-8")
+            self.assertIn("dependency vulnerability audit", ci_text, f"Missing audit TODO in {ci_rel}")
+
+        for skill_rel in (
+            "workflows/single-repo/.agents/skills/spec-start/SKILL.md",
+            "workflows/single-repo/.agents/skills/spec-finish/SKILL.md",
+            "workflows/multi-repo/.agents/skills/spec-start/SKILL.md",
+            "workflows/multi-repo/.agents/skills/spec-finish/SKILL.md",
+            "workflows/multi-repo/.agents/skills/spec-start/references/repo-bootstrap.md",
+        ):
+            skill_text = (TEMPLATE_DIR / skill_rel).read_text(encoding="utf-8")
+            self.assertIn("dependency vulnerability", skill_text, f"Missing audit guidance in {skill_rel}")
+
+    def test_changelog_covers_current_version_and_upgrade_steps(self) -> None:
+        current_version = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        changelog_text = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+        sections = re.split(r"(?m)^(?=## v\d+\.\d+\s*$)", changelog_text)
+        version_sections = [s for s in sections if re.match(r"^## v\d+\.\d+\s*$", s.splitlines()[0])]
+        self.assertTrue(version_sections, "Expected at least one '## vX.Y' section in CHANGELOG.md")
+
+        versions: list[str] = []
+        parsed_tuples: list[tuple[int, int]] = []
+        for section in version_sections:
+            heading = section.splitlines()[0].strip()
+            version = heading.removeprefix("## ").strip()
+            versions.append(version)
+            major, minor = version.removeprefix("v").split(".")
+            parsed_tuples.append((int(major), int(minor)))
+
+            for subheading in ("### Changes", "### Agent Upgrade Steps"):
+                self.assertIn(subheading, section, f"Missing '{subheading}' in CHANGELOG.md for {version}")
+                sub_body = section.split(subheading, 1)[1].split("### ", 1)[0].strip()
+                self.assertTrue(sub_body, f"Empty '{subheading}' in CHANGELOG.md for {version}")
+
+        self.assertEqual(len(versions), len(set(versions)), "Duplicate version headings in CHANGELOG.md")
+        self.assertEqual(
+            parsed_tuples,
+            sorted(parsed_tuples, reverse=True),
+            "CHANGELOG.md versions must be in strictly descending order",
+        )
+        self.assertEqual(
+            versions[0],
+            current_version,
+            f"Latest CHANGELOG.md version ({versions[0]}) must match VERSION ({current_version})",
+        )
+
+        apply_text = (REPO_ROOT / "APPLY.md").read_text(encoding="utf-8")
+        sec4_text = apply_text.split("## 4. Update Existing ADD Setup", 1)[1].split(
+            "## 5. Onboard for Another Agent", 1
+        )[0]
+        self.assertIn("CHANGELOG.md", sec4_text)
+        self.assertIn("Agent Upgrade Steps", sec4_text)
+
+        self.assertIn("CHANGELOG.md", (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertIn("CHANGELOG.md", (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

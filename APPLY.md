@@ -6,6 +6,7 @@ Instructions for AI agents to install, configure, onboard across agents, and upd
 - **Release branch**: `main`
 - **Template directory**: `./template/`
 - **Version file**: `./VERSION`
+- **Changelog & upgrade guide**: `./CHANGELOG.md`
 - **Project config file**: `ADD_config.yml`
 
 > **Cross-platform rule (Linux / macOS / Windows)**: Avoid assuming bash loops, `make`, or elevated symlink permissions. Use `git -C <path>` when operating on another repo. When exposing skills to an additional agent directory, use symlinks when supported (typically Linux/macOS); on Windows (or if symlink creation fails), copy the skill folders and record those paths in `agent_skill_links` inside `ADD_config.yml`.
@@ -48,6 +49,7 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
      - For `github` or `gitlab`, ask which repository will host the reusable workflows (`ci_reusable_repo`, e.g., `<owner>/<project>-infra` or `<group>/<project>-infra`).
      - For `bitbucket`, note that Free/Standard copies `bitbucket-pipelines.yml` per repository (Bitbucket Premium supports `export: true` / `import:` shared pipelines).
    - Otherwise set `ci_preset: none` (or `custom` if the user wants you to adapt existing CI/hooks).
+   - **CI dependency vulnerability audit**: Whether installing a built-in `ci_preset` or working with an existing/`custom` CI/CD pipeline, offer to include a dependency vulnerability audit step (e.g., `npm audit`, `pip-audit`, `govulncheck`, `cargo audit`, or a platform/online scanning integration) in the CI pipeline. Note that when this check runs in CI/CD, the local pre-commit dependency audit in `AGENTS.md` may be skipped.
 9. **Default agent rules (`./template/AGENTS.md`)**: Present the optional rule sections (`Code Naming Conventions`, `File Naming and Formatting Conventions`, `Approaches and Patterns`, `Testing and Verification`, `Commits`). Ask whether to enable all applicable sections or pick a subset. If `AGENTS.md` already exists, preserve existing project rules and only merge the chosen ADD sections.
 
 ---
@@ -84,18 +86,19 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
      - Ensure root `.gitignore` excludes every cloned child repository directory so each stays an independent git repository.
 8. **Initialize selected SDD framework** *(skip if already initialized in state 2b, and **skip when `structure` is `multi-repo`** — in multi-repo mode, SDD is initialized inside each `<target-repo>` during `spec-start`, never in the root planning repository)*:
    - Confirm with the user, then follow section 2 ("Initialize") of `.agents/add/sdd.md`.
-9. **Install optional CI preset** *(when `ci_preset` is one of the built-in presets)*:
+9. **Install optional CI preset** *(when `ci_preset` is a built-in preset, or when adding CI dependency vulnerability auditing to existing/custom CI)*:
    - **`github-auto-pr-merge-tag`** — follow `./template/ci/github/README.md`:
-     - `single-repo`: copy all 4 workflows from `./template/ci/github/.github/workflows/` into `.github/workflows/`, adapt `base_branch` / `main` filters to `release_branch`, set `versioning`, and replace the placeholder check step with the project's real test/lint command (or leave clearly marked TODO if the project is still empty).
+     - `single-repo`: copy all 4 workflows from `./template/ci/github/.github/workflows/` into `.github/workflows/`, adapt `base_branch` / `main` filters to `release_branch`, set `versioning`, and replace the placeholder check step with the project's real test/lint/build commands (including a dependency vulnerability audit step if accepted in Section 2) (or leave clearly marked TODO if the project is still empty).
      - `multi-repo`: place all 4 files in `ci_reusable_repo` (if cloned/accessible) and place caller `ci.yml` in the root repo (`versioning: none`) pointing to `<ci_reusable_repo>/.github/workflows/reusable-*.yml@<release_branch>` (where `ci_reusable_repo` is `owner/repo`).
      - Remind the user about required GitHub Actions permissions/settings listed in `./template/ci/github/README.md`.
    - **`gitlab-auto-mr-merge-tag`** — follow `./template/ci/gitlab/README.md`:
-     - `single-repo`: copy `.gitlab-ci.yml` and `.gitlab/ci/*.yml` from `./template/ci/gitlab/`, adapt `base_branch` / `main` rules to `release_branch`, set `versioning`, and update the `ci` job script.
+     - `single-repo`: copy `.gitlab-ci.yml` and `.gitlab/ci/*.yml` from `./template/ci/gitlab/`, adapt `base_branch` / `main` rules to `release_branch`, set `versioning`, and update the `ci` job script (including a dependency vulnerability audit step if accepted in Section 2).
      - `multi-repo`: place `.gitlab-ci.yml` and `.gitlab/ci/*.yml` in `ci_reusable_repo` (if cloned/accessible), and place `.gitlab-ci.yml` using `include: project: '<ci_reusable_repo>'` (where `ci_reusable_repo` is `group/project`) in the root repo (`versioning: none`).
      - Remind the user to configure the masked `GITLAB_TOKEN` CI/CD variable (`api` + `write_repository` scopes).
    - **`bitbucket-auto-pr-merge-tag`** — follow `./template/ci/bitbucket/README.md`:
-     - Copy `bitbucket-pipelines.yml` from `./template/ci/bitbucket/` into the repository root, adapt `main` under `branches:` if `release_branch` differs, and update the `Test & Validate` steps.
+     - Copy `bitbucket-pipelines.yml` from `./template/ci/bitbucket/` into the repository root, adapt `main` under `branches:` if `release_branch` differs, and update the `Test & Validate` steps (including a dependency vulnerability audit step if accepted in Section 2).
      - Remind the user to configure the secured `BITBUCKET_TOKEN` variable (`pullrequest:write` + `repository:write` scopes) and optional `BASE_BRANCH`, `VERSIONING` (`none` on root repo in multi-repo), and `MERGE_STRATEGY` variables.
+   - **Existing / custom CI** *(when `ci_preset` is `custom` or `none` and the user accepted CI dependency vulnerability auditing)*: add the ecosystem's dependency vulnerability audit step (or online/platform scanner config) to the project's existing CI/CD pipeline (or note a TODO if no pipeline exists yet).
 10. **Initialize git repository / remote** *(only if missing or user asked)*:
     - Confirm with the user, run `git init -b <release_branch>`, and add remote `origin` with the provided URL (if given).
     - If this is a newly initialized empty repository (State 1, no commits yet), offer to create the initial commit on `<release_branch>` and optionally push it to `origin`.
@@ -110,9 +113,10 @@ Used for states **1**, **2a**, and **2b**. Skip any question whose value is unam
 
 1. Compare local `add_version` in `ADD_config.yml` against `./VERSION` on the ADD repo's `main` branch.
 2. If identical, report that ADD is already up to date and stop (if you entered this section from Section 5 with changes on `add_apply_<version>`, proceed to Section 5's finalization step).
-3. If a newer version exists, notify the user and ask for confirmation before updating.
+3. If a newer version exists, review `./CHANGELOG.md` for all entries strictly newer than local `add_version` up to `./VERSION`, notify the user with a brief summary of notable changes, and ask for confirmation before updating.
 4. Once confirmed:
    - **Create working branch** *(if the git repository is already initialized and non-empty, i.e., has existing commits, and you are not already on an `add_apply_<version>` branch)*: create and switch to a new branch `add_apply_<version>` (where `<version>` is the target version from `./VERSION`) and perform all update changes on this branch.
+   - **Follow `./CHANGELOG.md` sequentially**: Read every `## vX.Y` section strictly newer than local `add_version` up to `./VERSION` in chronological order (oldest to newest) and execute each version's **Agent Upgrade Steps** alongside the standard sync steps below so incremental migrations (such as new rules inside existing `AGENTS.md` sections, new CI checks, or legacy cleanup) are never missed across multi-version jumps.
    - Read `./template/ADD_config.yml` and compare keys with local `ADD_config.yml`. For any **newly introduced keys**, ask the user using Section 2 and add them to local `ADD_config.yml` (do not overwrite existing user values).
    - Identify the old ADD-managed skill set from local `managed_skills` (and fallback: skills whose `SKILL.md` frontmatter contains `managed_by: add`).
    - Compare against `./template/workflows/<structure>/.agents/skills/`:

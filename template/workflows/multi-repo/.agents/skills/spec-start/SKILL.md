@@ -68,7 +68,7 @@ Follow sections 1–3 and 7 of `.agents/add/sdd.md`, strictly scoped to `<target
 5. If baseline files were missing (or an existing CI workflow has `# TODO` placeholders / outdated commands) in step 2:
    - Describe their concrete contents in the design/plan artifact (real stack, dependencies, real checks, CI parameters).
    - Add a **Repository Bootstrap** (or CI update) task block in the task list following [references/repo-bootstrap.md](./references/repo-bootstrap.md) (including `.gitignore` checks for fetched dependencies and secrets).
-6. Include project verification checks and `<target-repo>/README.md` updates (when public behavior, APIs, or commands change) in the task list.
+6. Include project verification checks (tests, lint, build, and dependency vulnerability audit if not enforced in CI) and `<target-repo>/README.md` updates (when public behavior, APIs, or commands change) in the task list.
 7. Verify artifact readiness per section 4 of `.agents/add/sdd.md`.
 
 ### 5. Record Start in Root Repository (If Linked to `<plan-id>`)
